@@ -7,6 +7,7 @@ import {
   filterAssetsForTenant,
   validateTicket,
   bearerToken,
+  cixyPromptPair,
   cixyRequest,
   cixySystemPrompt,
   OWNER_EMAIL,
@@ -116,6 +117,29 @@ test("cixy merges shared core with domain expertise", () => {
   assert.match(prompt, /fleet telematics/);
   assert.match(prompt, /Truck 1/);
   assert.match(prompt, /Tenant: acme/);
+});
+
+test("a short Cixy prompt is shared; a long one is trimmed for free models", () => {
+  const short = cixyPromptPair({ tenant: "acme", assets: [] });
+  assert.equal(short.systemFree, undefined);
+  assert.match(short.system, /none in view/);
+  const assets = Array.from({ length: 40 }, (_, i) => ({
+    id: `GX-${i}`,
+    name: `Asset ${i}`,
+    type: "truck",
+    latitude: 51.9,
+    longitude: 4.1,
+    heading: 10,
+    speedKph: 40,
+    source: "customer",
+    alarm: true,
+    alarmReason: "held at the gate ".repeat(20),
+  }));
+  const pair = cixyPromptPair({ tenant: "acme", assets });
+  assert.ok(pair.system.length > pair.systemFree.length);
+  assert.match(pair.systemFree, /You are Cixy/);
+  assert.match(pair.systemFree, /fleet telematics/);
+  assert.match(pair.system, /ALARM: held at the gate/);
 });
 
 test("cixy model: AI_MODEL env or claude-sonnet-5, never the retired sonnet-4 snapshot", async () => {

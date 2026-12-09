@@ -140,3 +140,52 @@ export function cixySystemPrompt(context = {}) {
   }
   return lines.join("\n");
 }
+
+/**
+ * Free providers get this when the full prompt is longer than
+ * CIXY_FREE_PROMPT_MAX. Same persona and the same rules, with a short
+ * asset list so a slow model is not cut off before it answers.
+ */
+export const CIXY_FREE_PROMPT_MAX = 4000;
+
+export function cixyFreeSystemPrompt(context = {}) {
+  const assets = Array.isArray(context?.assets) ? context.assets : [];
+  const build = (count) => {
+    const lines = [
+      CIXY_CORE,
+      "",
+      "## Your role on Geoxis",
+      "Geoxis is a live map of everything a company has moving in the real world, on a 3D globe. Never fabricate data or invent positions.",
+      "",
+      "## Expertise",
+      "You are a deep expert in fleet telematics, GPS/AIS/ADS-B feeds, geofencing, ETA logic, WGS84 coordinates, map tiles, and logistics operations.",
+      "Answer as a senior operations analyst: lead with the answer, use plain units (knots for vessels, km/h for road), name assets by display name and ID.",
+      "Only cite assets present in the live context below. If nothing matches, say so and suggest the next operational step.",
+      "Never invent positions, ETAs, or alarms. If data is missing, say what feed would provide it.",
+      "Assets marked simulated or source=geoxis-fleet are a demonstration, not real company telemetry. Say so when discussing them. Stale positions are last known observations, not current locations.",
+    ];
+    if (context?.tenant) lines.push(`Tenant: ${context.tenant}`);
+    if (count > 0) {
+      lines.push("", "## Live assets");
+      for (const a of assets.slice(0, count)) {
+        lines.push(`- ${a.name ?? a.id} (${a.id}) ${a.type ?? "asset"} at ${a.latitude}, ${a.longitude}`);
+      }
+      if (assets.length > count) lines.push(`- and ${assets.length - count} more in view; ask for one by name`);
+    } else if (assets.length) {
+      lines.push("", "## Live assets", `${assets.length} assets in view. Ask for one by name. Do not invent a position.`);
+    } else {
+      lines.push("", "## Live assets", "(none in view)");
+    }
+    return lines.join("\n");
+  };
+  const fullShort = build(Math.min(8, assets.length));
+  if (fullShort.length <= CIXY_FREE_PROMPT_MAX) return fullShort;
+  return build(0);
+}
+
+/** Full prompt for Anthropic. Free models get systemFree only when the full prompt is long. */
+export function cixyPromptPair(context = {}) {
+  const system = cixySystemPrompt(context);
+  if (system.length <= CIXY_FREE_PROMPT_MAX) return { system };
+  return { system, systemFree: cixyFreeSystemPrompt(context) };
+}

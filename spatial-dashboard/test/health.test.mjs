@@ -70,6 +70,16 @@ test("health report omits version and reports every check false when env is empt
   });
 });
 
+test("cixy is configured when only Cloudflare AI is set", () => {
+  const body = healthReport({
+    CLOUDFLARE_AI_ACCOUNT_ID: "a".repeat(32),
+    CLOUDFLARE_AI_API_TOKEN: "cf-token-value",
+  }, NOW);
+  assert.equal(body.checks.cixyConfigured, true);
+  assert.equal(JSON.stringify(body).includes("cf-token-value"), false);
+  assert.equal(JSON.stringify(body).includes("a".repeat(32)), false);
+});
+
 test("health handler is GET only", () => {
   const denied = mockRes();
   handler({ method: "POST" }, denied);

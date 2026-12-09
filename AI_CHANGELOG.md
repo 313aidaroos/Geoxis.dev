@@ -127,3 +127,7 @@ Entry format:
 - Changed: canonical site URL is now `https://geoxis.apixis.dev` everywhere the code and pages name the site (meta/OG/canonical tags, robots, sitemap, brand.json domain, `/companies` card, INGEST example, the Apixis login `siteUrl()` fallback and the wallet pill return URL). The Vercel alias `spatial-dashboard-xi.vercel.app` stays as a fallback.
 - Why: Awad: "the site now is Geoxis.apixis.dev".
 - Needs Awad / hub: set `APP_URL=https://geoxis.apixis.dev` in Vercel, and add `https://geoxis.apixis.dev/auth/apixis/callback` to the Wallet's `geoxis` client `redirect_uris` (today only the spatial-dashboard-xi URLs are registered, see NOTES/GROK.md 2026-10-06), otherwise Sign in with Apixis on the new domain is refused by the Wallet. Undo: `git revert` this commit.
+
+## 2026-12-09 — Grok
+- Changed: Cixy text (`POST /api/cixy`) tries Cloudflare Workers AI, then Gemini, OpenRouter, and Groq, and uses Anthropic last. A 429 or a billing error benches that provider for 60 seconds. A timeout does not. Sensitive wallet, bank, card, trading, and account text stays on Anthropic. Long prompts are trimmed for the free models. `api/cixy.js` maxDuration is 60 seconds. New env names are documented only.
+- Why: The shared Anthropic account is out of credit, so Cixy was returning the calm unavailable reply. Undo: revert this commit. No Vercel env was changed.

@@ -21,4 +21,4 @@ NASA GIBS Black Marble for night lights, RainViewer for radar. Local work withou
 `GEOXIS_FAKE_AIR=1 npm run dev` draws synthetic traffic.
 
 Your own fleet: sign in, create an ingest key on `/fleet`, post to `POST /api/positions`
-(see `docs/INGEST.md`). Cixy runs on the server (`ANTHROPIC_API_KEY`). Every env name: `.env.example`.
+(see `docs/INGEST.md`). Cixy runs on the server (free providers first, then `ANTHROPIC_API_KEY`). Every env name: `.env.example`.
