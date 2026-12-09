@@ -1,5 +1,5 @@
 // Cixy panel: avatar, greeting, quick prompts, chat log, compose box. Talks to /api/cixy (server-side
-// Anthropic; the key never reaches the browser). Same persona and route as before, new skin.
+// provider chain; keys never reach the browser). Same persona and route as before, new skin.
 import { authHeader } from "../authClient.js";
 
 const CHIPS = ["Where is my fleet right now?", "Show active aircraft", "Any alerts today?", "Summarize today's activity"];
