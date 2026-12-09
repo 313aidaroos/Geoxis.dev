@@ -7,6 +7,9 @@ import {
   filterAssetsForTenant,
   validateTicket,
   bearerToken,
+  CIXY_FREE_PROMPT_MAX,
+  CIXY_PRICES_YOU_MAY_QUOTE,
+  cixyFreeSystemPrompt,
   cixyPromptPair,
   cixyRequest,
   cixySystemPrompt,
@@ -117,6 +120,42 @@ test("cixy merges shared core with domain expertise", () => {
   assert.match(prompt, /fleet telematics/);
   assert.match(prompt, /Truck 1/);
   assert.match(prompt, /Tenant: acme/);
+});
+
+test("prices you may quote are in the full prompt and the free prompt", () => {
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /## PRICES YOU MAY QUOTE/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /\$5 per tracked thing per month \(500 Ixis\)/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /Smallest plan is 3 things, \$15 a month \(1,500 Ixis\)/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /14-day free trial for 1 thing/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /Map report: \$10 one-time \(1,000 Ixis\)/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /200 or more things: contact sales at awad@apixis\.dev/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /3 free lookups, then \$1 \(100 Ixis\) per package/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /100 Ixis = \$1/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /https:\/\/wallet\.apixis\.dev/);
+  assert.match(CIXY_PRICES_YOU_MAY_QUOTE, /Card checkout coming soon/);
+  assert.doesNotMatch(CIXY_PRICES_YOU_MAY_QUOTE, /https?:\/\/\S*vercel\.app/);
+  const full = cixySystemPrompt({});
+  const free = cixyFreeSystemPrompt({});
+  assert.ok(full.includes(CIXY_PRICES_YOU_MAY_QUOTE));
+  assert.ok(free.includes(CIXY_PRICES_YOU_MAY_QUOTE));
+  assert.ok(free.length <= CIXY_FREE_PROMPT_MAX);
+  const assets = Array.from({ length: 40 }, (_, i) => ({
+    id: `GX-${i}`,
+    name: `Asset ${i}`,
+    type: "truck",
+    latitude: 51.9,
+    longitude: 4.1,
+    heading: 10,
+    speedKph: 40,
+    source: "customer",
+    alarm: true,
+    alarmReason: "held at the gate ".repeat(20),
+  }));
+  const pair = cixyPromptPair({ tenant: "acme", assets });
+  assert.ok(pair.system.includes(CIXY_PRICES_YOU_MAY_QUOTE));
+  assert.ok(pair.systemFree.includes(CIXY_PRICES_YOU_MAY_QUOTE));
+  assert.ok(pair.systemFree.length <= CIXY_FREE_PROMPT_MAX);
+  assert.ok(pair.system.length > pair.systemFree.length);
 });
 
 test("a short Cixy prompt is shared; a long one is trimmed for free models", () => {

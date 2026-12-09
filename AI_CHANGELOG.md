@@ -131,3 +131,7 @@ Entry format:
 ## 2026-12-09 — Grok
 - Changed: Cixy text (`POST /api/cixy`) tries Cloudflare Workers AI, then Gemini, OpenRouter, and Groq, and uses Anthropic last. A 429 or a billing error benches that provider for 60 seconds. A timeout does not. Sensitive wallet, bank, card, trading, and account text stays on Anthropic. Long prompts are trimmed for the free models. `api/cixy.js` maxDuration is 60 seconds. New env names are documented only.
 - Why: The shared Anthropic account is out of credit, so Cixy was returning the calm unavailable reply. Undo: revert this commit. No Vercel env was changed.
+
+## 2026-12-09 — Grok
+- Changed: `spatial-dashboard/lib/core.js` and `spatial-dashboard/test/core.test.mjs`. Added a "PRICES YOU MAY QUOTE" block to Cixy's full system prompt and the shortened free-provider prompt. Prices match the pricing page, the package tracker, and NOTES/PRICING.md. Card checkout is not live, so the block says "Card checkout coming soon." Buy Ixis is https://wallet.apixis.dev. No vercel.app link.
+- Why: Cixy was answering price questions without the locked Geoxis prices, and free providers (tried first) only see the short prompt. Undo: revert this commit.

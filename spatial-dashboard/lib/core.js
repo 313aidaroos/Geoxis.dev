@@ -85,6 +85,22 @@ export function bearerToken(req) {
   return m ? m[1] : null;
 }
 
+/**
+ * Prices the pricing page and the public package tracker actually show
+ * (NOTES/PRICING.md, locked by Awad 2026-10-05). Card checkout is not live.
+ * Do not add a vercel.app address here.
+ */
+export const CIXY_PRICES_YOU_MAY_QUOTE = [
+  "## PRICES YOU MAY QUOTE",
+  "Quote only these Geoxis prices. Do not invent a price, a discount, or a plan. Never link a vercel.app address.",
+  "- Tracking: $5 per tracked thing per month (500 Ixis). Smallest plan is 3 things, $15 a month (1,500 Ixis). Each payment covers 30 days.",
+  "- 14-day free trial for 1 thing. The trial does not charge.",
+  "- Map report: $10 one-time (1,000 Ixis).",
+  "- 200 or more things: contact sales at awad@apixis.dev. Do not quote a price for that.",
+  "- Public package tracker: 3 free lookups, then $1 (100 Ixis) per package.",
+  "- Pay by card or with Ixis (100 Ixis = $1). Buy Ixis at https://wallet.apixis.dev. Card checkout coming soon.",
+].join("\n");
+
 /** Cixy model: AI_MODEL env (Vercel) or the default below. */
 export function cixyModel(env = globalThis.process?.env) {
   const m = String(env?.AI_MODEL ?? "").trim();
@@ -126,6 +142,8 @@ export function cixySystemPrompt(context = {}) {
     "Only cite assets present in the live context below. If nothing matches, say so and suggest the next operational step.",
     "Never invent positions, ETAs, or alarms. If data is missing, say what feed would provide it.",
     "Assets marked simulated or source=geoxis-fleet are a demonstration, not real company telemetry. Say so when discussing them. Stale positions are last known observations, not current locations.",
+    "",
+    CIXY_PRICES_YOU_MAY_QUOTE,
   ];
   if (context?.tenant) lines.push(`Tenant: ${context.tenant}`);
   if (Array.isArray(context?.assets) && context.assets.length) {
@@ -163,6 +181,8 @@ export function cixyFreeSystemPrompt(context = {}) {
       "Only cite assets present in the live context below. If nothing matches, say so and suggest the next operational step.",
       "Never invent positions, ETAs, or alarms. If data is missing, say what feed would provide it.",
       "Assets marked simulated or source=geoxis-fleet are a demonstration, not real company telemetry. Say so when discussing them. Stale positions are last known observations, not current locations.",
+      "",
+      CIXY_PRICES_YOU_MAY_QUOTE,
     ];
     if (context?.tenant) lines.push(`Tenant: ${context.tenant}`);
     if (count > 0) {
