@@ -356,3 +356,11 @@ Text only. No Vercel env or settings were changed. No secret was printed. Do not
 ## 2026-12-09 — Bosco: free-AI env added in Vercel, PR merged
 - Added env names only (no values here): GEMINI_API_KEY, OPENROUTER_API_KEY, CLOUDFLARE_AI_API_TOKEN, CLOUDFLARE_AI_ACCOUNT_ID, on Vercel project geoxis.dev and spatial-dashboard, Production and Preview, as sensitive. The Cixy free-AI PR was then squash-merged on Awad's go (2026-12-09).
 - Undo: revert the merge commit and delete those 4 env vars from the Vercel project.
+
+## 2026-12-09 — Cixy: prices you may quote
+
+Text only. No Vercel env, Stripe, Wallet, database, or deploy changes. Do not merge until Awad says so.
+
+- What: Cixy was answering price questions without the locked Geoxis prices. Both the full system prompt (`cixySystemPrompt`) and the shortened free-provider prompt (`cixyFreeSystemPrompt`, used when the full prompt is longer than 4,000 characters) now include the same "PRICES YOU MAY QUOTE" block. Checked against NOTES/PRICING.md, pricing.html, and track.html. Quoted only what those pages show: $5 per tracked thing per month (500 Ixis), 3-thing minimum ($15 a month, 1,500 Ixis), each payment covers 30 days, 14-day free trial for 1 thing, map report $10 one-time (1,000 Ixis), 200 or more things contact awad@apixis.dev, public package tracker 3 free lookups then $1 (100 Ixis) per package. Pay by card or with Ixis (100 Ixis = $1). Buy Ixis at https://wallet.apixis.dev. Card checkout is not live (pricing and tracker still say it is not set up, and Stripe stays off without env), so the block says "Card checkout coming soon." The block does not link a vercel.app address. The 4,000-character free-prompt cap is unchanged.
+- Where: `spatial-dashboard/lib/core.js` (`CIXY_PRICES_YOU_MAY_QUOTE`, inserted in `cixySystemPrompt` and `cixyFreeSystemPrompt`), `spatial-dashboard/test/core.test.mjs`.
+- Undo: revert this commit. Both prompts go back to having no price block.
